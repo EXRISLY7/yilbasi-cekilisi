@@ -136,6 +136,13 @@ button.action:active{transform:scale(.96);}
 .p-table tr:last-child td{border-bottom:0;}
 .p-table tr:hover td{background:rgba(0,0,0,.025);}
 .note{font-size:.85rem;color:var(--muted);margin-top:8px;}
+.forced-row{display:flex;align-items:center;gap:8px;}
+.forced-row select{flex:1;min-width:0;padding:12px 10px;border-radius:12px;
+  border:1.5px solid var(--line);background:var(--bg);color:var(--text);
+  font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:700;min-height:44px;}
+.forced-item{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-top:6px;
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;font-weight:800;font-size:.92rem;}
+.forced-item .fi-text{flex:1;min-width:0;overflow-wrap:anywhere;}
 .toast{
   position:fixed;bottom:max(24px,env(safe-area-inset-bottom,24px));
   left:50%;transform:translateX(-50%);
@@ -179,6 +186,20 @@ button.action:active{transform:scale(.96);}
       <button class="action btn-draw" id="drawBtn" onclick="startDraw()">🎁 Çekilişi Başlat!</button>
       <button class="action btn-reset" id="resetBtn" onclick="resetDraw()" style="margin-top:8px">↺ Sıfırla (Tekrar Çek)</button>
       <p class="note" id="controlNote"></p>
+    </div>
+
+    <!-- Gizli eşleştirme -->
+    <div class="card" id="forcedCard" style="display:none">
+      <h2>🤫 Gizli Eşleştirme</h2>
+      <p class="note" style="margin:0 0 12px">Buraya eklediğin eşleşmeler çekilişte aynen uygulanır. Kalan herkes rastgele eşleşir. Liste sadece bu tarayıcıda durur, başkası göremez.</p>
+      <div class="forced-row">
+        <select id="fgSel" aria-label="Kim"></select>
+        <span class="pair-arrow">➜</span>
+        <select id="frSel" aria-label="Kime"></select>
+      </div>
+      <button class="action btn-reset" onclick="addForced()">+ Eşleşme Ekle</button>
+      <div id="forcedList" style="margin-top:10px"></div>
+      <div class="err" id="forcedErr" aria-live="polite"></div>
     </div>
 
     <!-- Eşleşmeler -->
@@ -275,9 +296,67 @@ function startListening() {
   });
 }
 
+/* ── Gizli eşleştirme (sadece bu tarayıcıda saklanır) ── */
+let forced = {};
+try { forced = JSON.parse(localStorage.getItem('yilbasi_forced') || '{}') || {}; } catch(e) { forced = {}; }
+function saveForced() { try { localStorage.setItem('yilbasi_forced', JSON.stringify(forced)); } catch(e) {} }
+
+function renderForced() {
+  const card = document.getElementById('forcedCard');
+  const keys = Object.keys(cachedParticipants);
+  // Silinmiş kişileri içeren eşleşmeleri at
+  Object.keys(forced).forEach(g => {
+    if (!cachedParticipants[g] || !cachedParticipants[forced[g]]) delete forced[g];
+  });
+  saveForced();
+  if (cachedStatus === 'drawn' || keys.length < 2) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+
+  const gSel = document.getElementById('fgSel'), rSel = document.getElementById('frSel');
+  const prevG = gSel.value, prevR = rSel.value;
+  const opts = keys.map(k => `<option value="${escHtml(k)}">${escHtml(cachedParticipants[k].name)}</option>`).join('');
+  gSel.innerHTML = '<option value="">Kim?</option>' + opts;
+  rSel.innerHTML = '<option value="">Kime çıksın?</option>' + opts;
+  if (keys.includes(prevG)) gSel.value = prevG;
+  if (keys.includes(prevR)) rSel.value = prevR;
+
+  const list = document.getElementById('forcedList');
+  list.innerHTML = '';
+  Object.entries(forced).forEach(([g, r]) => {
+    const div = document.createElement('div');
+    div.className = 'forced-item';
+    const t = document.createElement('span');
+    t.className = 'fi-text';
+    t.textContent = cachedParticipants[g].name + '  ➜  ' + cachedParticipants[r].name;
+    const b = document.createElement('button');
+    b.className = 'action btn-remove';
+    b.textContent = 'Kaldır';
+    b.onclick = () => { delete forced[g]; saveForced(); renderForced(); };
+    div.append(t, b);
+    list.appendChild(div);
+  });
+}
+
+function addForced() {
+  const err = document.getElementById('forcedErr');
+  err.textContent = '';
+  const g = document.getElementById('fgSel').value;
+  const r = document.getElementById('frSel').value;
+  if (!g || !r) { err.textContent = 'İki kişiyi de seç.'; return; }
+  if (g === r) { err.textContent = 'Biri kendine çıkamaz.'; return; }
+  if (forced[g]) { err.textContent = cachedParticipants[g].name + ' için zaten bir eşleşme var.'; return; }
+  if (Object.values(forced).includes(r)) { err.textContent = cachedParticipants[r].name + ' zaten başka birine çıkacak.'; return; }
+  forced[g] = r;
+  saveForced();
+  document.getElementById('fgSel').value = '';
+  document.getElementById('frSel').value = '';
+  renderForced();
+}
+
 function renderAll() {
   renderStatus();
   renderControl();
+  renderForced();
   renderParticipants();
   if (cachedPairs) renderPairs();
 }
@@ -359,31 +438,37 @@ function renderPairs() {
 function shuffle(a) {
   a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;
 }
-function makePairs(participants) {
+function makePairs(participants, forcedMap) {
   const keys = Object.keys(participants);
   if (keys.length < 2) return null;
-  // Derangement: en fazla 200 deneme
-  for (let t=0;t<200;t++) {
-    const s = shuffle(keys);
-    if (s.every((k,i) => k !== keys[i])) {
-      const map={};
-      keys.forEach((k,i)=>{ map[k]=s[i]; });
+  // Önce gizli eşleşmeleri yerleştir
+  const map = {};
+  Object.entries(forcedMap || {}).forEach(([g, r]) => {
+    if (participants[g] && participants[r] && g !== r) map[g] = r;
+  });
+  const usedReceivers = new Set(Object.values(map));
+  const givers    = keys.filter(k => !(k in map));
+  const receivers = keys.filter(k => !usedReceivers.has(k));
+  // Kalanları rastgele dağıt, kimse kendine çıkmasın
+  for (let t = 0; t < 500; t++) {
+    const s = shuffle(receivers);
+    if (givers.every((g, i) => g !== s[i])) {
+      givers.forEach((g, i) => { map[g] = s[i]; });
       return map;
     }
   }
-  // Fallback: döngüsel
-  const s = shuffle(keys);
-  const map={};
-  s.forEach((k,i)=>{ map[k]=s[(i+1)%s.length]; });
-  return map;
+  return null;
 }
 
 async function startDraw() {
   const count = Object.keys(cachedParticipants).length;
   if (count < 2) { showToast('En az 2 katılımcı lazım!'); return; }
   if (!confirm(`${count} kişiyle çekilişi başlatmak istiyor musun?`)) return;
-  const pairs = makePairs(cachedParticipants);
-  if (!pairs) { showToast('Eşleştirme yapılamadı!'); return; }
+  const pairs = makePairs(cachedParticipants, forced);
+  if (!pairs) {
+    showToast('Gizli eşleşmelerle kalan kişiler eşleşemiyor, birini kaldır.');
+    return;
+  }
   try {
     await db.ref('/').update({ pairs, status: 'drawn' });
     showToast('🎉 Çekiliş yapıldı!');
