@@ -271,15 +271,20 @@ db.ref('/').on('value', snap => {
     document.getElementById('myResult').style.display = 'none';
   }
 
-  // Form göster/gizle
-  if (status === 'open' && !myKey) {
-    document.getElementById('joinForm').style.display = 'block';
-  } else {
-    document.getElementById('joinForm').style.display = 'none';
+  // Admin beni sildiyse kayıtlı anahtarı temizle, tekrar katılabileyim
+  if (myKey && !participants[myKey]) {
+    myKey = null;
+    try { localStorage.removeItem('yilbasi_myKey'); } catch(e) {}
+    document.getElementById('myResult').style.display = 'none';
+    const jb = document.getElementById('joinBtn');
+    jb.textContent = '🎁 Katıl!';
+    jb.disabled = false;
+    document.getElementById('nameInput').value = '';
   }
-  if (status === 'open' && myKey && participants[myKey]) {
-    document.getElementById('joinForm').style.display = 'none';
-  }
+
+  // Form göster/gizle: katılım açıksa ve listede değilsem form görünsün
+  document.getElementById('joinForm').style.display =
+    (status === 'open' && !myKey) ? 'block' : 'none';
 });
 
 function renderStatus(status, participants) {
