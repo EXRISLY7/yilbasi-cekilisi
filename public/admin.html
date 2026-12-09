@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin — Yılbaşı Çekilişi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Pacifico&display=swap">
+<style>
+:root{
+  --bg:#fff8f0;--card:#fff;--text:#1e1208;--muted:#7a6a5a;
+  --red:#c0392b;--red2:#e74c3c;--green:#1a7a3a;--green2:#27ae60;
+  --gold:#f39c12;--line:#e8d5c0;--shadow:rgba(100,30,10,.15);
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#150e09;--card:#221710;--text:#f5ede5;--muted:#b09a88;
+  --red:#e55a4a;--red2:#ff6b5b;--green:#3dba60;--green2:#2ecc71;
+  --gold:#f4c542;--line:#3a2a1a;--shadow:rgba(0,0,0,.4);color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#150e09;--card:#221710;--text:#f5ede5;--muted:#b09a88;
+  --red:#e55a4a;--red2:#ff6b5b;--green:#3dba60;--green2:#2ecc71;
+  --gold:#f4c542;--line:#3a2a1a;--shadow:rgba(0,0,0,.4);color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+button,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Nunito',system-ui,sans-serif;background:var(--bg);color:var(--text);
+  min-height:100vh;overflow-x:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0;}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:linear-gradient(170deg,#0d3b22 0%,#1a6b35 35%,#8a1c1c 75%,#5a0d0d 100%);}
+canvas#snow{position:fixed;inset:0;pointer-events:none;z-index:1;}
+.top-lights{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;
+  height:34px;display:flex;align-items:flex-end;justify-content:space-around;padding:0 6px;
+  pointer-events:none;z-index:10;border-bottom:2.5px solid rgba(0,0,0,.5);
+  background:linear-gradient(to bottom,rgba(0,0,0,.45) 0%,transparent 100%);}
+.bulb{width:11px;height:16px;border-radius:50% 50% 55% 55%/60% 60% 40% 40%;
+  margin-bottom:2px;flex-shrink:0;position:relative;animation:blink 1.8s ease-in-out infinite;}
+.bulb::after{content:"";position:absolute;top:-5px;left:50%;transform:translateX(-50%);
+  width:5px;height:5px;background:rgba(0,0,0,.5);border-radius:2px 2px 0 0;}
+.bulb.r{background:#e53935;box-shadow:0 0 10px 3px #e5393588;}
+.bulb.g{background:#2e9e5b;box-shadow:0 0 10px 3px #2e9e5b88;}
+.bulb.y{background:#f9a825;box-shadow:0 0 10px 3px #f9a82588;}
+.bulb.b{background:#42a5f5;box-shadow:0 0 10px 3px #42a5f588;}
+.bulb.p{background:#ba68c8;box-shadow:0 0 10px 3px #ba68c888;}
+@keyframes blink{50%{opacity:.3}}
+.bulb:nth-child(5n+1){animation-delay:0s}.bulb:nth-child(5n+2){animation-delay:.3s}
+.bulb:nth-child(5n+3){animation-delay:.6s}.bulb:nth-child(5n+4){animation-delay:.9s}
+.bulb:nth-child(5n+5){animation-delay:1.2s}
+
+/* Giriş ekranı */
+#loginScreen{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;position:relative;z-index:2;
+}
+.login-card{
+  background:var(--card);border:1px solid var(--line);border-radius:24px;
+  padding:36px 28px;width:100%;max-width:360px;
+  box-shadow:0 12px 40px var(--shadow);
+  animation:rise .5s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.login-title{font-family:'Pacifico',cursive;font-size:1.6rem;text-align:center;
+  margin-bottom:6px;color:var(--red);}
+.login-sub{text-align:center;font-size:.88rem;color:var(--muted);margin-bottom:22px;}
+input{width:100%;padding:14px;border-radius:12px;border:1.5px solid var(--line);
+  background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;
+  font-size:1rem;font-weight:600;outline:none;min-height:44px;
+  transition:border-color .2s,box-shadow .2s;}
+input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(192,57,43,.18);}
+.login-btn{width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;
+  background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;
+  font-family:'Nunito',sans-serif;font-size:1rem;font-weight:800;cursor:pointer;
+  min-height:44px;transition:transform .12s,box-shadow .12s;
+  box-shadow:0 4px 14px rgba(192,57,43,.35);}
+.login-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(192,57,43,.5);}
+.login-btn:active{transform:scale(.96);}
+.err{font-size:.88rem;color:var(--red);text-align:center;min-height:1.2em;
+  margin-top:8px;font-weight:700;}
+
+/* Admin paneli */
+#adminPanel{display:none;position:relative;z-index:2;padding:52px 0 60px;}
+.wrap{max-width:640px;margin:0 auto;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;color:rgba(255,255,255,.8);
+  text-decoration:none;font-weight:800;font-size:.95rem;margin-bottom:18px;
+  background:rgba(0,0,0,.25);padding:8px 14px;border-radius:10px;
+  border:0;cursor:pointer;transition:background .15s;}
+.back-btn:hover{background:rgba(0,0,0,.4);}
+.site-title{font-family:'Pacifico',cursive;font-size:clamp(1.5rem,5vw,2.2rem);
+  text-align:center;margin-bottom:12px;
+  background:linear-gradient(90deg,#fff 0%,#ffd54f 30%,#fff 55%,#ff8a80 80%,#fff 100%);
+  background-size:300% 100%;-webkit-background-clip:text;background-clip:text;
+  color:transparent;animation:shimmer 5s linear infinite;}
+@keyframes shimmer{to{background-position:300% 0}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:20px;margin-bottom:14px;box-shadow:0 8px 32px var(--shadow);}
+h2{font-size:1.1rem;font-weight:800;margin:0 0 14px;}
+button.action{font-family:'Nunito',sans-serif;font-size:.97rem;font-weight:800;
+  cursor:pointer;border:0;border-radius:12px;padding:13px 18px;
+  transition:transform .12s,box-shadow .12s;min-height:44px;width:100%;margin-top:8px;}
+button.action:active{transform:scale(.96);}
+.btn-draw{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;
+  box-shadow:0 4px 14px rgba(192,57,43,.35);}
+.btn-draw:hover{box-shadow:0 6px 20px rgba(192,57,43,.5);transform:translateY(-1px);}
+.btn-reset{background:linear-gradient(135deg,#555,#333);color:#fff;
+  box-shadow:0 4px 14px rgba(0,0,0,.3);}
+.btn-reset:hover{box-shadow:0 6px 20px rgba(0,0,0,.4);transform:translateY(-1px);}
+.btn-remove{background:none;border:1.5px solid var(--line);color:var(--red);
+  padding:6px 12px;border-radius:8px;font-size:.82rem;width:auto;min-height:36px;}
+.btn-remove:hover{background:rgba(192,57,43,.08);}
+
+/* Stat row */
+.stat-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.stat-label{font-size:.88rem;color:var(--muted);font-weight:700;}
+.stat-val{font-size:1.2rem;font-weight:900;color:var(--green);}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;font-size:.82rem;font-weight:800;}
+.badge-open{background:rgba(39,174,96,.15);color:var(--green);}
+.badge-done{background:rgba(192,57,43,.15);color:var(--red);}
+
+/* Çift sütun eşleşmeler */
+.pairs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+@media(max-width:420px){.pairs-grid{grid-template-columns:1fr;}}
+.pair-row{display:flex;align-items:center;gap:6px;padding:8px 10px;
+  background:var(--bg);border-radius:10px;border:1px solid var(--line);}
+.pair-name{font-weight:800;font-size:.9rem;flex:1;overflow-wrap:anywhere;}
+.pair-arrow{font-size:.9rem;color:var(--muted);flex-shrink:0;}
+
+/* Katılımcı tablosu */
+.p-table{width:100%;border-collapse:collapse;margin-top:4px;}
+.p-table th{text-align:left;font-size:.8rem;font-weight:800;color:var(--muted);
+  padding:6px 10px;border-bottom:1.5px solid var(--line);}
+.p-table td{padding:9px 10px;border-bottom:1px solid var(--line);font-weight:700;font-size:.92rem;}
+.p-table tr:last-child td{border-bottom:0;}
+.p-table tr:hover td{background:rgba(0,0,0,.025);}
+.note{font-size:.85rem;color:var(--muted);margin-top:8px;}
+.toast{
+  position:fixed;bottom:max(24px,env(safe-area-inset-bottom,24px));
+  left:50%;transform:translateX(-50%);
+  background:#222;color:#fff;padding:12px 22px;border-radius:14px;
+  font-weight:800;font-size:.95rem;z-index:100;
+  opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;
+}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="top-lights" id="topLights" aria-hidden="true"></div>
+<div class="toast" id="toast"></div>
+
+<!-- Giriş ekranı -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-title">🔐 Admin Girişi</div>
+    <p class="login-sub">Çekilişi yönetmek için şifreyi gir</p>
+    <input type="password" id="pwInput" placeholder="Şifre" autocomplete="current-password">
+    <button class="login-btn" onclick="tryLogin()">Giriş Yap</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- Admin paneli -->
+<div id="adminPanel">
+  <div class="wrap">
+    <button class="back-btn" onclick="location.href='index.html'">← Ana Sayfa</button>
+    <h1 class="site-title">🎅 Admin Paneli</h1>
+
+    <!-- Durum -->
+    <div class="card" id="statusCard">
+      <div style="text-align:center;color:var(--muted)">⏳ Yükleniyor...</div>
+    </div>
+
+    <!-- Çekiliş kontrol -->
+    <div class="card" id="controlCard" style="display:none">
+      <h2>🎲 Çekiliş Kontrolü</h2>
+      <button class="action btn-draw" id="drawBtn" onclick="startDraw()">🎁 Çekilişi Başlat!</button>
+      <button class="action btn-reset" id="resetBtn" onclick="resetDraw()" style="margin-top:8px">↺ Sıfırla (Tekrar Çek)</button>
+      <p class="note" id="controlNote"></p>
+    </div>
+
+    <!-- Eşleşmeler -->
+    <div class="card" id="pairsCard" style="display:none">
+      <h2>💝 Eşleşmeler</h2>
+      <div class="pairs-grid" id="pairsGrid"></div>
+    </div>
+
+    <!-- Katılımcılar -->
+    <div class="card" id="participantsCard" style="display:none">
+      <h2>👥 Katılımcılar</h2>
+      <table class="p-table">
+        <thead><tr><th>#</th><th>İsim</th><th>Cins.</th><th>Katıldığı</th><th></th></tr></thead>
+        <tbody id="pList"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.1/firebase-app-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.1/firebase-database-compat.min.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey:            "AIzaSyDB5aWHeiUGFyO8f-UxriOn0m7KZcILWZU",
+  authDomain:        "yilbasi-cekilisi-4a4a1.firebaseapp.com",
+  databaseURL:       "https://yilbasi-cekilisi-4a4a1-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:         "yilbasi-cekilisi-4a4a1",
+  storageBucket:     "yilbasi-cekilisi-4a4a1.firebasestorage.app",
+  messagingSenderId: "538218662417",
+  appId:             "1:538218662417:web:eb46db451194e4a6487fb0"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// Kar & ışıklar
+(function(){
+  const c=document.getElementById('snow'),x=c.getContext('2d');let W,H,fl=[];
+  function resize(){W=c.width=innerWidth;H=c.height=innerHeight;}resize();addEventListener('resize',resize);
+  const N=Math.min(80,Math.floor(innerWidth*innerHeight/10000));
+  for(let i=0;i<N;i++)fl.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1.2+Math.random()*3,vx:(Math.random()-.5)*.5,vy:.4+Math.random()*1.1,a:.4+Math.random()*.6});
+  function draw(){x.clearRect(0,0,W,H);fl.forEach(f=>{x.beginPath();x.arc(f.x,f.y,f.r,0,Math.PI*2);x.fillStyle=`rgba(255,255,255,${f.a})`;x.fill();f.x+=f.vx;f.y+=f.vy;if(f.y>H){f.y=-f.r*2;f.x=Math.random()*W;}if(f.x<-f.r)f.x=W+f.r;if(f.x>W+f.r)f.x=-f.r;});requestAnimationFrame(draw);}draw();
+})();
+(function(){
+  const L=document.getElementById('topLights'),C=['r','g','y','b','p'];
+  const n=Math.max(14,Math.floor(innerWidth/34));
+  for(let i=0;i<n;i++){const b=document.createElement('div');b.className='bulb '+C[i%5];b.style.animationDelay=(i*.17%1.8)+'s';L.appendChild(b);}
+})();
+
+// Şifre girişi — Vercel API endpoint'inden kontrol edilir
+async function tryLogin() {
+  const pw = document.getElementById('pwInput').value;
+  document.getElementById('loginErr').textContent = '';
+  if (!pw) { document.getElementById('loginErr').textContent = 'Şifreyi gir!'; return; }
+  try {
+    const res = await fetch('/api/check-password', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ password: pw })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      sessionStorage.setItem('admin_ok', '1');
+      showAdmin();
+    } else {
+      document.getElementById('loginErr').textContent = '❌ Yanlış şifre!';
+    }
+  } catch(e) {
+    document.getElementById('loginErr').textContent = 'Sunucuya bağlanılamadı.';
+  }
+}
+
+function showAdmin() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('adminPanel').style.display = 'block';
+  startListening();
+}
+
+// Sayfa yüklendiyse oturum kontrolü
+if (sessionStorage.getItem('admin_ok') === '1') showAdmin();
+
+document.getElementById('pwInput').addEventListener('keydown', e => { if(e.key==='Enter') tryLogin(); });
+
+// Firebase realtime
+let cachedParticipants = {}, cachedStatus = 'open', cachedPairs = null;
+
+function startListening() {
+  db.ref('/').on('value', snap => {
+    const data = snap.val() || {};
+    cachedParticipants = data.participants || {};
+    cachedStatus = data.status || 'open';
+    cachedPairs  = data.pairs || null;
+    renderAll();
+  });
+}
+
+function renderAll() {
+  renderStatus();
+  renderControl();
+  renderParticipants();
+  if (cachedPairs) renderPairs();
+}
+
+function renderStatus() {
+  const count = Object.keys(cachedParticipants).length;
+  const card  = document.getElementById('statusCard');
+  const badge = cachedStatus === 'open'
+    ? '<span class="badge badge-open">🟢 Katılım Açık</span>'
+    : '<span class="badge badge-done">🎉 Çekiliş Yapıldı</span>';
+  card.innerHTML = `
+    <div class="stat-row"><span class="stat-label">Durum</span>${badge}</div>
+    <div class="stat-row" style="margin-bottom:0">
+      <span class="stat-label">Toplam Katılımcı</span>
+      <span class="stat-val">${count} kişi</span>
+    </div>`;
+}
+
+function renderControl() {
+  const card = document.getElementById('controlCard');
+  const note = document.getElementById('controlNote');
+  const drawBtn = document.getElementById('drawBtn');
+  card.style.display = 'block';
+  const count = Object.keys(cachedParticipants).length;
+  if (cachedStatus === 'drawn') {
+    drawBtn.textContent = '✅ Çekiliş Yapıldı';
+    drawBtn.disabled = true;
+    drawBtn.style.opacity = '.6';
+    note.textContent = 'Çekilişi sıfırlamak için "Sıfırla" butonunu kullan.';
+  } else {
+    drawBtn.textContent = count < 2 ? '⚠️ En az 2 kişi lazım' : '🎁 Çekilişi Başlat!';
+    drawBtn.disabled = count < 2;
+    drawBtn.style.opacity = count < 2 ? '.5' : '1';
+    note.textContent = count < 2 ? 'Çekiliş için en az 2 katılımcı gerekli.' : `${count} kişi ile çekiliş yapılacak.`;
+  }
+}
+
+function renderParticipants() {
+  const card  = document.getElementById('participantsCard');
+  const tbody = document.getElementById('pList');
+  const list  = Object.entries(cachedParticipants);
+  if (list.length === 0) { card.style.display='none'; return; }
+  card.style.display = 'block';
+  tbody.innerHTML = '';
+  list.sort((a,b)=>(a[1].joinedAt||0)-(b[1].joinedAt||0)).forEach(([key,p],i)=>{
+    const tr = document.createElement('tr');
+    const d  = p.joinedAt ? new Date(p.joinedAt).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) : '-';
+    tr.innerHTML = `
+      <td style="color:var(--muted);font-size:.8rem">${i+1}</td>
+      <td>${escHtml(p.name)}</td>
+      <td>${p.gen==='k'?'👧':'👦'}</td>
+      <td style="font-size:.8rem;color:var(--muted)">${d}</td>
+      <td><button class="action btn-remove" onclick="removeParticipant('${escHtml(key)}')">Sil</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderPairs() {
+  const card = document.getElementById('pairsCard');
+  const grid = document.getElementById('pairsGrid');
+  if (!cachedPairs) { card.style.display='none'; return; }
+  card.style.display = 'block';
+  grid.innerHTML = '';
+  Object.entries(cachedPairs).forEach(([fromKey, toKey]) => {
+    const fp   = cachedParticipants[fromKey];
+    const tp   = cachedParticipants[toKey];
+    const from = fp?.name || fromKey;
+    const to   = tp?.name || toKey;
+    const fromIcon = fp?.gen === 'k' ? '👧' : '👦';
+    const toIcon   = tp?.gen === 'k' ? '👧' : '👦';
+    const div = document.createElement('div');
+    div.className = 'pair-row';
+    div.innerHTML = `<span class="pair-name">${fromIcon} ${escHtml(from)}</span><span class="pair-arrow">➜</span><span class="pair-name">${toIcon} ${escHtml(to)}</span>`;
+    grid.appendChild(div);
+  });
+}
+
+// Çekiliş algoritması (kimse kendine çıkmamalı)
+function shuffle(a) {
+  a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;
+}
+function makePairs(participants) {
+  const keys = Object.keys(participants);
+  if (keys.length < 2) return null;
+  // Derangement: en fazla 200 deneme
+  for (let t=0;t<200;t++) {
+    const s = shuffle(keys);
+    if (s.every((k,i) => k !== keys[i])) {
+      const map={};
+      keys.forEach((k,i)=>{ map[k]=s[i]; });
+      return map;
+    }
+  }
+  // Fallback: döngüsel
+  const s = shuffle(keys);
+  const map={};
+  s.forEach((k,i)=>{ map[k]=s[(i+1)%s.length]; });
+  return map;
+}
+
+async function startDraw() {
+  const count = Object.keys(cachedParticipants).length;
+  if (count < 2) { showToast('En az 2 katılımcı lazım!'); return; }
+  if (!confirm(`${count} kişiyle çekilişi başlatmak istiyor musun?`)) return;
+  const pairs = makePairs(cachedParticipants);
+  if (!pairs) { showToast('Eşleştirme yapılamadı!'); return; }
+  try {
+    await db.ref('/').update({ pairs, status: 'drawn' });
+    showToast('🎉 Çekiliş yapıldı!');
+  } catch(e) {
+    showToast('Hata: ' + e.message);
+  }
+}
+
+async function resetDraw() {
+  if (!confirm('Çekilişi sıfırlamak istediğine emin misin? Eşleşmeler silinecek.')) return;
+  try {
+    await db.ref('/').update({ pairs: null, status: 'open' });
+    document.getElementById('pairsCard').style.display = 'none';
+    showToast('Çekiliş sıfırlandı.');
+  } catch(e) {
+    showToast('Hata: ' + e.message);
+  }
+}
+
+async function removeParticipant(key) {
+  if (!confirm('Bu kişiyi listeden silmek istiyor musun?')) return;
+  try {
+    await db.ref('/participants/' + key).remove();
+    showToast('Kişi silindi.');
+  } catch(e) {
+    showToast('Hata: ' + e.message);
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>

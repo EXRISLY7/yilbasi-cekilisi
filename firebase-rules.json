@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "status": {
+      ".read": true,
+      ".write": false
+    },
+    "participants": {
+      ".read": true,
+      "$uid": {
+        ".write": "!data.exists()"
+      }
+    },
+    "pairs": {
+      ".read": true,
+      ".write": false
+    }
+  }
+}

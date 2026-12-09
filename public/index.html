@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yılbaşı Çekilişi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Pacifico&display=swap">
+<style>
+:root {
+  --bg: #fff8f0; --card: #fff; --text: #1e1208; --muted: #7a6a5a;
+  --red: #c0392b; --red2: #e74c3c; --green: #1a7a3a; --green2: #27ae60;
+  --gold: #f39c12; --line: #e8d5c0; --shadow: rgba(100,30,10,.15);
+  padding-top: env(safe-area-inset-top,0px);
+  padding-bottom: env(safe-area-inset-bottom,0px);
+  color-scheme: light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#150e09;--card:#221710;--text:#f5ede5;--muted:#b09a88;
+  --red:#e55a4a;--red2:#ff6b5b;--green:#3dba60;--green2:#2ecc71;
+  --gold:#f4c542;--line:#3a2a1a;--shadow:rgba(0,0,0,.4);color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#150e09;--card:#221710;--text:#f5ede5;--muted:#b09a88;
+  --red:#e55a4a;--red2:#ff6b5b;--green:#3dba60;--green2:#2ecc71;
+  --gold:#f4c542;--line:#3a2a1a;--shadow:rgba(0,0,0,.4);color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+button,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+body{
+  font-family:'Nunito',system-ui,sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;
+  overflow-x:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:linear-gradient(170deg,#0d3b22 0%,#1a6b35 35%,#8a1c1c 75%,#5a0d0d 100%);
+}
+canvas#snow{position:fixed;inset:0;pointer-events:none;z-index:1;}
+
+/* Işıklar */
+.top-lights{
+  position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;
+  height:34px;display:flex;align-items:flex-end;justify-content:space-around;
+  padding:0 6px;pointer-events:none;z-index:10;
+  border-bottom:2.5px solid rgba(0,0,0,.5);
+  background:linear-gradient(to bottom,rgba(0,0,0,.45) 0%,transparent 100%);
+}
+.bulb{width:11px;height:16px;border-radius:50% 50% 55% 55%/60% 60% 40% 40%;
+  margin-bottom:2px;flex-shrink:0;animation:blink 1.8s ease-in-out infinite;}
+.bulb::after{content:"";position:absolute;top:-5px;left:50%;
+  transform:translateX(-50%);width:5px;height:5px;
+  background:rgba(0,0,0,.5);border-radius:2px 2px 0 0;}
+.bulb{position:relative;}
+.bulb.r{background:#e53935;box-shadow:0 0 10px 3px #e5393588;}
+.bulb.g{background:#2e9e5b;box-shadow:0 0 10px 3px #2e9e5b88;}
+.bulb.y{background:#f9a825;box-shadow:0 0 10px 3px #f9a82588;}
+.bulb.b{background:#42a5f5;box-shadow:0 0 10px 3px #42a5f588;}
+.bulb.p{background:#ba68c8;box-shadow:0 0 10px 3px #ba68c888;}
+@keyframes blink{50%{opacity:.3}}
+.bulb:nth-child(5n+1){animation-delay:0s}
+.bulb:nth-child(5n+2){animation-delay:.3s}
+.bulb:nth-child(5n+3){animation-delay:.6s}
+.bulb:nth-child(5n+4){animation-delay:.9s}
+.bulb:nth-child(5n+5){animation-delay:1.2s}
+
+/* Dekorlar */
+.deco{position:fixed;pointer-events:none;z-index:3;user-select:none;
+  filter:drop-shadow(0 3px 8px rgba(0,0,0,.45));}
+.deco.swing{transform-origin:top center;animation:swing 2.8s ease-in-out infinite;}
+.deco.bounce{animation:bounce 2.2s ease-in-out infinite;}
+.deco.float{animation:float 3s ease-in-out infinite;}
+@keyframes swing{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(4deg)}}
+
+/* Kızak */
+.sleigh{position:fixed;bottom:10px;left:-220px;font-size:2.2rem;
+  white-space:nowrap;pointer-events:none;z-index:5;
+  animation:sleigh 24s linear infinite;
+  filter:drop-shadow(0 2px 6px rgba(0,0,0,.4));}
+@keyframes sleigh{
+  0%{left:-220px;transform:scaleX(1)}
+  49%{left:110%;transform:scaleX(1)}
+  50%{left:110%;transform:scaleX(-1)}
+  99%{left:-220px;transform:scaleX(-1)}
+  100%{left:-220px;transform:scaleX(1)}
+}
+
+/* İçerik */
+.wrap{
+  max-width:600px;margin:0 auto;
+  padding:50px 0 60px;
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;align-items:center;
+  min-height:100vh;justify-content:center;
+}
+.site-title{
+  font-family:'Pacifico',cursive;
+  font-size:clamp(2rem,8vw,3rem);
+  text-align:center;margin-bottom:4px;
+  background:linear-gradient(90deg,#fff 0%,#ffd54f 30%,#fff 55%,#ff8a80 80%,#fff 100%);
+  background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shimmer 5s linear infinite;
+}
+@keyframes shimmer{to{background-position:300% 0}}
+.orn{text-align:center;font-size:1.7rem;margin:4px 0 8px;}
+.orn span{display:inline-block;margin:0 3px;animation:ornbob 1.5s ease-in-out infinite;}
+@keyframes ornbob{50%{transform:translateY(-8px) rotate(10deg)}}
+.sub{text-align:center;color:rgba(255,255,255,.85);font-size:.97rem;margin-bottom:6px;}
+#cd{text-align:center;font-weight:800;color:#ffd54f;margin-bottom:36px;
+  font-size:1rem;text-shadow:0 2px 8px rgba(0,0,0,.4);}
+
+/* Ana iki buton */
+.hero-btns{
+  display:flex;gap:20px;width:100%;max-width:480px;
+  flex-wrap:wrap;justify-content:center;
+}
+.hero-btn{
+  flex:1 1 180px;min-width:160px;
+  padding:28px 20px;border:0;border-radius:24px;
+  font-family:'Nunito',sans-serif;font-size:1.1rem;font-weight:900;
+  cursor:pointer;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  transition:transform .18s,box-shadow .18s;
+  box-shadow:0 8px 28px rgba(0,0,0,.25);
+  min-height:44px;
+}
+.hero-btn:hover{transform:translateY(-4px) scale(1.03);}
+.hero-btn:active{transform:scale(.96);}
+.hero-btn .ico{font-size:2.6rem;line-height:1;}
+.hero-btn .lbl{font-size:1.05rem;}
+.hero-btn .sub-lbl{font-size:.8rem;opacity:.8;font-weight:700;}
+
+.btn-join{
+  background:linear-gradient(135deg,#1a7a3a,#27ae60);color:#fff;
+}
+.btn-admin{
+  background:linear-gradient(135deg,#8a1c1c,#c0392b);color:#fff;
+}
+
+@media(max-width:420px){
+  .hero-btns{gap:14px;}
+  .hero-btn{padding:22px 14px;font-size:1rem;border-radius:18px;}
+  .hero-btn .ico{font-size:2.1rem;}
+}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="top-lights" id="topLights" aria-hidden="true"></div>
+<div class="sleigh" aria-hidden="true">🎅🛷🦌🦌</div>
+
+<!-- Sol dekorlar -->
+<div class="deco swing"  style="top:80px;left:16px;font-size:2.4rem;animation-delay:0s">🧦</div>
+<div class="deco float"  style="top:160px;left:10px;font-size:1.8rem;animation-delay:.4s">🍬</div>
+<div class="deco bounce" style="top:240px;left:18px;font-size:2rem;animation-delay:.8s">🎁</div>
+<div class="deco swing"  style="top:330px;left:8px;font-size:1.7rem;animation-delay:.2s">🍭</div>
+<div class="deco float"  style="top:420px;left:16px;font-size:2rem;animation-delay:.6s">🧦</div>
+<div class="deco bounce" style="top:510px;left:10px;font-size:1.8rem;animation-delay:.3s">❄️</div>
+<div class="deco swing"  style="top:600px;left:18px;font-size:2.2rem;animation-delay:.9s">🎀</div>
+<!-- Sağ dekorlar -->
+<div class="deco swing"  style="top:80px;right:14px;font-size:2.4rem;animation-delay:.3s">🧦</div>
+<div class="deco bounce" style="top:160px;right:8px;font-size:1.8rem;animation-delay:.7s">🍭</div>
+<div class="deco float"  style="top:240px;right:16px;font-size:2rem;animation-delay:.1s">⭐</div>
+<div class="deco swing"  style="top:330px;right:10px;font-size:1.7rem;animation-delay:.5s">🍬</div>
+<div class="deco bounce" style="top:420px;right:18px;font-size:2rem;animation-delay:.4s">🧦</div>
+<div class="deco float"  style="top:510px;right:8px;font-size:1.8rem;animation-delay:.8s">🎁</div>
+<div class="deco swing"  style="top:600px;right:16px;font-size:2.2rem;animation-delay:.2s">🎄</div>
+
+<div class="wrap">
+  <h1 class="site-title">Yılbaşı Çekilişi</h1>
+  <div class="orn" aria-hidden="true">
+    <span>⭐</span><span style="animation-delay:.2s">🎁</span>
+    <span style="animation-delay:.4s">🎅</span><span style="animation-delay:.6s">🔔</span>
+    <span style="animation-delay:.8s">🎄</span><span style="animation-delay:1s">⭐</span>
+  </div>
+  <p class="sub">İsimini ekle, çekilişi bekle — herkes kendi eşleşmesini görsün!</p>
+  <p id="cd"></p>
+
+  <div class="hero-btns">
+    <button class="hero-btn btn-join" onclick="location.href='katil.html'">
+      <span class="ico">🎄</span>
+      <span class="lbl">Adımı Ekle</span>
+      <span class="sub-lbl">Çekilişe katıl</span>
+    </button>
+    <button class="hero-btn btn-admin" onclick="location.href='admin.html'">
+      <span class="ico">🔐</span>
+      <span class="lbl">Admin Girişi</span>
+      <span class="sub-lbl">Çekilişi yönet</span>
+    </button>
+  </div>
+</div>
+
+<script>
+// Kar
+(function(){
+  const c=document.getElementById('snow'),x=c.getContext('2d');
+  let W,H,fl=[];
+  function resize(){W=c.width=innerWidth;H=c.height=innerHeight;}
+  resize();addEventListener('resize',resize);
+  const N=Math.min(100,Math.floor(innerWidth*innerHeight/9000));
+  for(let i=0;i<N;i++) fl.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1.2+Math.random()*3,vx:(Math.random()-.5)*.5,vy:.4+Math.random()*1.1,a:.4+Math.random()*.6});
+  function draw(){x.clearRect(0,0,W,H);fl.forEach(f=>{x.beginPath();x.arc(f.x,f.y,f.r,0,Math.PI*2);x.fillStyle=`rgba(255,255,255,${f.a})`;x.fill();f.x+=f.vx;f.y+=f.vy;if(f.y>H){f.y=-f.r*2;f.x=Math.random()*W;}if(f.x<-f.r)f.x=W+f.r;if(f.x>W+f.r)f.x=-f.r;});requestAnimationFrame(draw);}
+  draw();
+})();
+// Ampuller
+(function(){
+  const L=document.getElementById('topLights'),C=['r','g','y','b','p'];
+  const n=Math.max(14,Math.floor(innerWidth/34));
+  for(let i=0;i<n;i++){const b=document.createElement('div');b.className='bulb '+C[i%5];b.style.animationDelay=(i*.17%1.8)+'s';L.appendChild(b);}
+})();
+// Geri sayım
+(function(){
+  const el=document.getElementById('cd');
+  const now=new Date();
+  if(now.getMonth()===0&&now.getDate()===1){el.textContent='🎆 Mutlu Yıllar! 🎆';return;}
+  const diff=Math.ceil((new Date(now.getFullYear()+1,0,1)-now)/864e5);
+  el.textContent='🎆 Yılbaşına '+diff+' gün kaldı!';
+})();
+</script>
+</body>
+</html>

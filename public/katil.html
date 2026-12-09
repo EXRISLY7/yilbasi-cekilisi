@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Çekilişe Katıl</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Pacifico&display=swap">
+<style>
+:root{
+  --bg:#fff8f0;--card:#fff;--text:#1e1208;--muted:#7a6a5a;
+  --red:#c0392b;--red2:#e74c3c;--green:#1a7a3a;--green2:#27ae60;
+  --gold:#f39c12;--line:#e8d5c0;--shadow:rgba(100,30,10,.15);
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#150e09;--card:#221710;--text:#f5ede5;--muted:#b09a88;
+  --red:#e55a4a;--red2:#ff6b5b;--green:#3dba60;--green2:#2ecc71;
+  --gold:#f4c542;--line:#3a2a1a;--shadow:rgba(0,0,0,.4);color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#150e09;--card:#221710;--text:#f5ede5;--muted:#b09a88;
+  --red:#e55a4a;--red2:#ff6b5b;--green:#3dba60;--green2:#2ecc71;
+  --gold:#f4c542;--line:#3a2a1a;--shadow:rgba(0,0,0,.4);color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+button,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+body{
+  font-family:'Nunito',system-ui,sans-serif;background:var(--bg);color:var(--text);
+  min-height:100vh;overflow-x:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:linear-gradient(170deg,#0d3b22 0%,#1a6b35 35%,#8a1c1c 75%,#5a0d0d 100%);}
+canvas#snow{position:fixed;inset:0;pointer-events:none;z-index:1;}
+.top-lights{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;
+  height:34px;display:flex;align-items:flex-end;justify-content:space-around;
+  padding:0 6px;pointer-events:none;z-index:10;
+  border-bottom:2.5px solid rgba(0,0,0,.5);
+  background:linear-gradient(to bottom,rgba(0,0,0,.45) 0%,transparent 100%);}
+.bulb{width:11px;height:16px;border-radius:50% 50% 55% 55%/60% 60% 40% 40%;
+  margin-bottom:2px;flex-shrink:0;position:relative;animation:blink 1.8s ease-in-out infinite;}
+.bulb::after{content:"";position:absolute;top:-5px;left:50%;transform:translateX(-50%);
+  width:5px;height:5px;background:rgba(0,0,0,.5);border-radius:2px 2px 0 0;}
+.bulb.r{background:#e53935;box-shadow:0 0 10px 3px #e5393588;}
+.bulb.g{background:#2e9e5b;box-shadow:0 0 10px 3px #2e9e5b88;}
+.bulb.y{background:#f9a825;box-shadow:0 0 10px 3px #f9a82588;}
+.bulb.b{background:#42a5f5;box-shadow:0 0 10px 3px #42a5f588;}
+.bulb.p{background:#ba68c8;box-shadow:0 0 10px 3px #ba68c888;}
+@keyframes blink{50%{opacity:.3}}
+.bulb:nth-child(5n+1){animation-delay:0s}.bulb:nth-child(5n+2){animation-delay:.3s}
+.bulb:nth-child(5n+3){animation-delay:.6s}.bulb:nth-child(5n+4){animation-delay:.9s}
+.bulb:nth-child(5n+5){animation-delay:1.2s}
+.deco{position:fixed;pointer-events:none;z-index:3;user-select:none;
+  filter:drop-shadow(0 3px 8px rgba(0,0,0,.45));}
+.deco.swing{transform-origin:top center;animation:swing 2.8s ease-in-out infinite;}
+.deco.bounce{animation:bounce 2.2s ease-in-out infinite;}
+.deco.float{animation:float 3s ease-in-out infinite;}
+@keyframes swing{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(4deg)}}
+
+.wrap{max-width:580px;margin:0 auto;padding:52px 0 60px;position:relative;z-index:2;}
+.back-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  color:rgba(255,255,255,.8);text-decoration:none;
+  font-weight:800;font-size:.95rem;margin-bottom:18px;
+  background:rgba(0,0,0,.25);padding:8px 14px;border-radius:10px;
+  border:0;cursor:pointer;
+  transition:background .15s;
+}
+.back-btn:hover{background:rgba(0,0,0,.4);}
+.site-title{font-family:'Pacifico',cursive;font-size:clamp(1.6rem,6vw,2.4rem);
+  text-align:center;margin-bottom:4px;
+  background:linear-gradient(90deg,#fff 0%,#ffd54f 30%,#fff 55%,#ff8a80 80%,#fff 100%);
+  background-size:300% 100%;-webkit-background-clip:text;background-clip:text;
+  color:transparent;animation:shimmer 5s linear infinite;}
+@keyframes shimmer{to{background-position:300% 0}}
+.orn{text-align:center;font-size:1.4rem;margin:4px 0 16px;}
+.orn span{display:inline-block;margin:0 3px;animation:ornbob 1.5s ease-in-out infinite;}
+@keyframes ornbob{50%{transform:translateY(-7px) rotate(10deg)}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:22px;margin-bottom:16px;
+  box-shadow:0 8px 32px var(--shadow);animation:rise .5s cubic-bezier(.22,1,.36,1) both;}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+h2{font-size:1.1rem;font-weight:800;margin:0 0 14px;}
+.row{display:flex;gap:10px;}
+input{flex:1;min-width:0;padding:14px;border-radius:12px;border:1.5px solid var(--line);
+  background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;
+  font-size:1rem;font-weight:600;outline:none;min-height:44px;
+  transition:border-color .2s,box-shadow .2s;}
+input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(26,122,58,.18);}
+button{font-family:'Nunito',sans-serif;font-size:.97rem;font-weight:800;
+  cursor:pointer;border:0;border-radius:12px;padding:13px 18px;
+  transition:transform .12s,box-shadow .12s;outline:none;min-height:44px;}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px;}
+button:active{transform:scale(.96);}
+.pri{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;
+  box-shadow:0 4px 14px rgba(26,122,58,.35);}
+.pri:hover{box-shadow:0 6px 20px rgba(26,122,58,.5);transform:translateY(-1px);}
+.full{width:100%;margin-top:10px;}
+.err{font-size:.9rem;color:var(--red);min-height:1.3em;margin-top:6px;font-weight:700;}
+.note{font-size:.85rem;color:var(--muted);margin-top:8px;}
+
+/* Durum kartı */
+.status-card{background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:18px 20px;margin-bottom:16px;
+  box-shadow:0 8px 32px var(--shadow);}
+.status-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.status-label{font-size:.88rem;color:var(--muted);font-weight:700;}
+.status-val{font-size:1.1rem;font-weight:900;color:var(--green);}
+.status-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 14px;border-radius:999px;font-size:.85rem;font-weight:800;
+}
+.badge-open{background:rgba(39,174,96,.15);color:var(--green);}
+.badge-done{background:rgba(192,57,43,.15);color:var(--red);}
+.badge-wait{background:rgba(243,156,18,.15);color:var(--gold);}
+
+/* Katılımcı tablosu */
+.participants-table{width:100%;border-collapse:collapse;margin-top:4px;}
+.participants-table th{text-align:left;font-size:.8rem;font-weight:800;
+  color:var(--muted);padding:6px 10px;border-bottom:1.5px solid var(--line);}
+.participants-table td{padding:10px 10px;border-bottom:1px solid var(--line);
+  font-weight:700;font-size:.95rem;}
+.participants-table tr:last-child td{border-bottom:0;}
+.participants-table tr:hover td{background:rgba(0,0,0,.03);}
+.gen-badge{font-size:1.1rem;}
+.row-num{color:var(--muted);font-size:.8rem;font-weight:700;}
+
+/* Çekiliş sonucu kartı */
+.result-banner{
+  background:linear-gradient(135deg,var(--green),var(--green2));
+  color:#fff;border-radius:20px;padding:22px;margin-bottom:16px;
+  text-align:center;box-shadow:0 8px 28px rgba(26,122,58,.3);
+}
+.result-banner .result-to{font-size:1.5rem;font-weight:900;margin:8px 0;}
+.result-banner .result-hint{font-size:.88rem;opacity:.9;font-style:italic;}
+.reveal-btn{
+  background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.5);
+  color:#fff;padding:10px 20px;border-radius:12px;cursor:pointer;
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;
+  margin-top:14px;min-height:44px;width:100%;
+  transition:background .2s;
+}
+.reveal-btn:hover{background:rgba(255,255,255,.3);}
+.hidden-result{display:none;}
+
+.loading{text-align:center;color:rgba(255,255,255,.7);padding:20px;font-weight:700;}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="top-lights" id="topLights" aria-hidden="true"></div>
+
+<div class="deco swing" style="top:80px;left:12px;font-size:2.2rem">🧦</div>
+<div class="deco float" style="top:200px;left:8px;font-size:1.8rem;animation-delay:.4s">🍬</div>
+<div class="deco bounce" style="top:340px;left:14px;font-size:1.7rem;animation-delay:.8s">🎁</div>
+<div class="deco swing" style="top:480px;left:8px;font-size:2rem;animation-delay:.2s">🍭</div>
+<div class="deco swing" style="top:80px;right:10px;font-size:2.2rem;animation-delay:.3s">🧦</div>
+<div class="deco bounce" style="top:200px;right:6px;font-size:1.8rem;animation-delay:.6s">⭐</div>
+<div class="deco float" style="top:340px;right:12px;font-size:1.7rem;animation-delay:.1s">❄️</div>
+<div class="deco swing" style="top:480px;right:8px;font-size:2rem;animation-delay:.7s">🎀</div>
+
+<div class="wrap">
+  <button class="back-btn" onclick="location.href='index.html'">← Geri</button>
+  <h1 class="site-title">Çekilişe Katıl</h1>
+  <div class="orn" aria-hidden="true">
+    <span>🎄</span><span style="animation-delay:.2s">🎁</span>
+    <span style="animation-delay:.4s">❄️</span><span style="animation-delay:.6s">🎄</span>
+  </div>
+
+  <!-- Durum -->
+  <div class="status-card" id="statusCard">
+    <div class="loading">⏳ Yükleniyor...</div>
+  </div>
+
+  <!-- İsim ekleme formu -->
+  <div class="card" id="joinForm" style="display:none">
+    <h2>🎄 Adını Ekle</h2>
+    <div class="row">
+      <input id="nameInput" placeholder="Adın ve soyadın" maxlength="30" autocomplete="off">
+    </div>
+    <div class="row" style="margin-top:10px;align-items:center;gap:8px">
+      <span style="font-size:.88rem;color:var(--muted);font-weight:700">Cinsiyet:</span>
+      <button class="pri" id="gkBtn" style="padding:10px 16px;font-size:.95rem" onclick="setGen('k')">👧 Kız</button>
+      <button class="pri" id="geBtn" style="padding:10px 16px;font-size:.95rem;background:var(--card);color:var(--text);border:1.5px solid var(--line);box-shadow:none" onclick="setGen('e')">👦 Erkek</button>
+    </div>
+    <div class="err" id="joinErr" aria-live="polite"></div>
+    <button class="pri full" id="joinBtn" onclick="joinDraw()">🎁 Katıl!</button>
+    <p class="note">Adın eklendikten sonra çekiliş başlayınca eşleşmeni burada görebilirsin.</p>
+  </div>
+
+  <!-- Katılım sonrası: kendi eşleşmesini göster -->
+  <div id="myResult" style="display:none"></div>
+
+  <!-- Katılımcılar tablosu -->
+  <div class="card" id="participantsCard" style="display:none">
+    <h2>👥 Katılımcılar</h2>
+    <table class="participants-table">
+      <thead><tr><th>#</th><th>İsim</th><th>Cins.</th><th>Durum</th></tr></thead>
+      <tbody id="participantsList"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Firebase -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.1/firebase-app-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.1/firebase-database-compat.min.js"></script>
+<script>
+// Firebase config — env değişkenleri Vercel'de ayarlanır, buraya NEXT_PUBLIC_ olmadan gelir
+// Bu değerler public (client-side) Firebase config — güvenli, sadece DB kurallarıyla korunur
+const firebaseConfig = {
+  apiKey:            "AIzaSyDB5aWHeiUGFyO8f-UxriOn0m7KZcILWZU",
+  authDomain:        "yilbasi-cekilisi-4a4a1.firebaseapp.com",
+  databaseURL:       "https://yilbasi-cekilisi-4a4a1-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:         "yilbasi-cekilisi-4a4a1",
+  storageBucket:     "yilbasi-cekilisi-4a4a1.firebasestorage.app",
+  messagingSenderId: "538218662417",
+  appId:             "1:538218662417:web:eb46db451194e4a6487fb0"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+let curGen = 'k';
+let myKey  = localStorage.getItem('yilbasi_myKey') || null;
+
+// Kar & ışıklar
+(function(){
+  const c=document.getElementById('snow'),x=c.getContext('2d');let W,H,fl=[];
+  function resize(){W=c.width=innerWidth;H=c.height=innerHeight;}resize();addEventListener('resize',resize);
+  const N=Math.min(80,Math.floor(innerWidth*innerHeight/10000));
+  for(let i=0;i<N;i++)fl.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1.2+Math.random()*3,vx:(Math.random()-.5)*.5,vy:.4+Math.random()*1.1,a:.4+Math.random()*.6});
+  function draw(){x.clearRect(0,0,W,H);fl.forEach(f=>{x.beginPath();x.arc(f.x,f.y,f.r,0,Math.PI*2);x.fillStyle=`rgba(255,255,255,${f.a})`;x.fill();f.x+=f.vx;f.y+=f.vy;if(f.y>H){f.y=-f.r*2;f.x=Math.random()*W;}if(f.x<-f.r)f.x=W+f.r;if(f.x>W+f.r)f.x=-f.r;});requestAnimationFrame(draw);}draw();
+})();
+(function(){
+  const L=document.getElementById('topLights'),C=['r','g','y','b','p'];
+  const n=Math.max(14,Math.floor(innerWidth/34));
+  for(let i=0;i<n;i++){const b=document.createElement('div');b.className='bulb '+C[i%5];b.style.animationDelay=(i*.17%1.8)+'s';L.appendChild(b);}
+})();
+
+function setGen(g) {
+  curGen = g;
+  document.getElementById('gkBtn').style.background = g==='k' ? 'linear-gradient(135deg,var(--green),var(--green2))' : 'var(--card)';
+  document.getElementById('gkBtn').style.color = g==='k' ? '#fff' : 'var(--text)';
+  document.getElementById('gkBtn').style.border = g==='k' ? '0' : '1.5px solid var(--line)';
+  document.getElementById('geBtn').style.background = g==='e' ? 'linear-gradient(135deg,var(--green),var(--green2))' : 'var(--card)';
+  document.getElementById('geBtn').style.color = g==='e' ? '#fff' : 'var(--text)';
+  document.getElementById('geBtn').style.border = g==='e' ? '0' : '1.5px solid var(--line)';
+}
+
+// Realtime dinle
+db.ref('/').on('value', snap => {
+  const data = snap.val() || {};
+  const participants = data.participants || {};
+  const status = data.status || 'open'; // open | drawn
+  const pairs  = data.pairs || null;
+
+  renderStatus(status, participants);
+  renderParticipants(participants, status);
+
+  // Kendi sonucu
+  if (myKey && pairs && pairs[myKey]) {
+    renderMyResult(participants, pairs);
+  } else if (myKey && participants[myKey]) {
+    // Çekiliş henüz olmadı
+    document.getElementById('myResult').style.display = 'none';
+  }
+
+  // Form göster/gizle
+  if (status === 'open' && !myKey) {
+    document.getElementById('joinForm').style.display = 'block';
+  } else {
+    document.getElementById('joinForm').style.display = 'none';
+  }
+  if (status === 'open' && myKey && participants[myKey]) {
+    document.getElementById('joinForm').style.display = 'none';
+  }
+});
+
+function renderStatus(status, participants) {
+  const count = Object.keys(participants).length;
+  const card  = document.getElementById('statusCard');
+  let badge, msg;
+  if (status === 'open') {
+    badge = '<span class="status-badge badge-open">🟢 Katılım Açık</span>';
+    msg   = 'Çekiliş henüz başlamadı.';
+  } else {
+    badge = '<span class="status-badge badge-done">🎉 Çekiliş Yapıldı</span>';
+    msg   = 'Eşleşmeni görmek için adına tıkla!';
+  }
+  card.innerHTML = `
+    <div class="status-row">
+      <span class="status-label">Durum</span>${badge}
+    </div>
+    <div class="status-row">
+      <span class="status-label">Katılımcı</span>
+      <span class="status-val">${count} kişi</span>
+    </div>
+    <div class="status-row" style="margin-bottom:0">
+      <span class="status-label" style="font-size:.82rem">${msg}</span>
+    </div>`;
+}
+
+function renderParticipants(participants, status) {
+  const card  = document.getElementById('participantsCard');
+  const tbody = document.getElementById('participantsList');
+  const list  = Object.entries(participants);
+  if (list.length === 0) { card.style.display='none'; return; }
+  card.style.display = 'block';
+  tbody.innerHTML = '';
+  list.forEach(([key, p], i) => {
+    const isMe = key === myKey;
+    const tr = document.createElement('tr');
+    if (isMe) tr.style.background = 'rgba(26,122,58,.08)';
+    tr.innerHTML = `
+      <td class="row-num">${i+1}</td>
+      <td style="font-weight:${isMe?'900':'700'}">${escHtml(p.name)}${isMe?' <span style="font-size:.75rem;color:var(--green)">(sen)</span>':''}</td>
+      <td class="gen-badge">${p.gen==='k'?'👧':'👦'}</td>
+      <td><span style="font-size:.8rem;color:var(--muted)">${status==='drawn'?'✅':'⏳'}</span></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderMyResult(participants, pairs) {
+  const targetKey  = pairs[myKey];
+  const targetName = participants[targetKey]?.name || '???';
+  const myName     = participants[myKey]?.name || '';
+  const div = document.getElementById('myResult');
+  div.style.display = 'block';
+  div.innerHTML = `
+    <div class="result-banner">
+      <div style="font-size:1rem;font-weight:800;opacity:.9">🎅 ${escHtml(myName)}, senin eşleşmen:</div>
+      <div class="result-to" id="resultReveal" style="filter:blur(10px);transition:filter .4s">🎁 ${escHtml(targetName)}</div>
+      <div class="result-hint">Görmek için butona bas!</div>
+      <button class="reveal-btn" onclick="revealResult()">👀 Eşleşmemi Göster</button>
+    </div>`;
+}
+
+function revealResult() {
+  const el = document.getElementById('resultReveal');
+  if (el) {
+    el.style.filter = 'none';
+    document.querySelector('.reveal-btn').textContent = '🎉 İşte bu!';
+    document.querySelector('.reveal-btn').disabled = true;
+  }
+}
+
+async function joinDraw() {
+  const name = document.getElementById('nameInput').value.trim();
+  document.getElementById('joinErr').textContent = '';
+  if (!name || name.length < 2) { document.getElementById('joinErr').textContent = 'En az 2 karakter bir isim gir!'; return; }
+
+  // Çekiliş durumu kontrol
+  const snap = await db.ref('/status').get();
+  if (snap.val() === 'drawn') { document.getElementById('joinErr').textContent = 'Çekiliş zaten yapıldı, katılamazsın.'; return; }
+
+  // İsim tekrar kontrolü
+  const pSnap = await db.ref('/participants').get();
+  const existing = pSnap.val() || {};
+  const norm = s => s.trim().toLocaleLowerCase('tr');
+  const dup = Object.values(existing).some(p => norm(p.name) === norm(name));
+  if (dup) { document.getElementById('joinErr').textContent = 'Bu isim zaten listede!'; return; }
+
+  const btn = document.getElementById('joinBtn');
+  btn.textContent = '⏳ Ekleniyor...';
+  btn.disabled = true;
+
+  try {
+    const ref = await db.ref('/participants').push({ name, gen: curGen, joinedAt: Date.now() });
+    myKey = ref.key;
+    localStorage.setItem('yilbasi_myKey', myKey);
+    document.getElementById('joinForm').style.display = 'none';
+  } catch(e) {
+    document.getElementById('joinErr').textContent = 'Hata oluştu, tekrar dene.';
+    btn.textContent = '🎁 Katıl!';
+    btn.disabled = false;
+  }
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Enter ile katıl
+document.getElementById('nameInput')?.addEventListener('keydown', e => { if(e.key==='Enter') joinDraw(); });
+</script>
+</body>
+</html>
